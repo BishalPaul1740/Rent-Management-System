@@ -22,8 +22,9 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
-      required: [true, "Password is required"],
-      minlength: 6,
+      // required: [true, "Password is required"],
+      required: false, // for google Auth
+      // minlength: 6,
     },
 
     role: {
