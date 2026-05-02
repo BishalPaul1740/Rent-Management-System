@@ -6,6 +6,7 @@ const propertySchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+      index: true
     },
 
     title: {
@@ -22,6 +23,7 @@ const propertySchema = new mongoose.Schema(
     city: {
       type: String,
       required: true,
+      index: true
     },
 
     state: {
@@ -32,12 +34,14 @@ const propertySchema = new mongoose.Schema(
     rentAmount: {
       type: Number,
       required: [true, "Rent amount is required"],
+      min: 0
     },
 
     tenant: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      default: null, // null means vacant
+      default: null,
+      index: true
     },
 
     isOccupied: {
@@ -47,7 +51,7 @@ const propertySchema = new mongoose.Schema(
 
     rentDueDay: {
       type: Number,
-      default: 5, // rent due on 5th of every month
+      default: 5,
       min: 1,
       max: 31,
     },
@@ -62,8 +66,14 @@ const propertySchema = new mongoose.Schema(
   }
 );
 
-// Index for faster queries
-propertySchema.index({ owner: 1 });
-propertySchema.index({ tenant: 1 });
+// Optional: ensure consistency
+propertySchema.pre("save", function (next) {
+  if (this.tenant) {
+    this.isOccupied = true;
+  } else {
+    this.isOccupied = false;
+  }
+  next();
+});
 
 module.exports = mongoose.model("Property", propertySchema);
