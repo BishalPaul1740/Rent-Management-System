@@ -1,5 +1,5 @@
 const Rent = require("../models/rent.model");
-
+/// NOTE : This is just created for understanding and not used .
 exports.addRent=async (req,res,property,propertyId,tenantId,ownerId,dueDate)=>{
     try{
             const now = new Date();
