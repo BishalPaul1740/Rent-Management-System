@@ -20,16 +20,7 @@ const propertySchema = new mongoose.Schema(
       required: [true, "Address is required"],
     },
 
-    city: {
-      type: String,
-      required: true,
-      index: true
-    },
-
-    state: {
-      type: String,
-      required: true,
-    },
+    
 
     rentAmount: {
       type: Number,
@@ -66,14 +57,5 @@ const propertySchema = new mongoose.Schema(
   }
 );
 
-// Optional: ensure consistency
-propertySchema.pre("save", function (next) {
-  if (this.tenant) {
-    this.isOccupied = true;
-  } else {
-    this.isOccupied = false;
-  }
-  next();
-});
 
 module.exports = mongoose.model("Property", propertySchema);

@@ -1,6 +1,152 @@
+const express = require("express");
+const router = express.Router();
+
+const authController = require("../controller/authController");
+
+// Signup
+router.post("/signup", authController.signup);
+
+// Login
+router.post("/login", authController.login);
+
+//TEST AUTH MIDDLEWARE - TEMPORARY
+const { protect, authorize } = require("../middlewares/authMiddleware");
+
+router.get(
+  "/owner-only",
+  protect,
+  authorize("owner"),
+  (req, res) => {
+    console.log({
+      message: "Welcome owner",
+      user: req.user
+    })
+    res.send({
+      message: "Welcome Owner",
+      user: req.user
+    });
+  }
+);
+
+module.exports = router;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// OLD CODE
+
 // const express = require("express");
 // const router = express.Router();
-
+/*
 // // // Register
 // // router.post("/register", (req, res) => {
 // //   const { name, email, password, role } = req.body;
@@ -41,8 +187,9 @@ const User = require("../models/user.model");
 // =======================
 // REGISTER
 // =======================
-router.post("/register", async (req, res) => {
+router.post("/signup", async (req, res) => {
   try {
+    console.log("signuyp")
     let { name, email, password, role } = req.body;
 
     email = email.toLowerCase().trim();
@@ -72,7 +219,7 @@ router.post("/register", async (req, res) => {
 });
 
 // =======================
-// LOCAL LOGIN (Better version)
+// LOCAL LOGIN
 // =======================
 router.post("/login", (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
@@ -95,10 +242,16 @@ router.post("/login", (req, res, next) => {
   })(req, res, next);
 });
 
+*/
 
+/*
 // =======================
 // GOOGLE AUTH
 // =======================
+
+
+
+
 router.get(
   "/google",
   passport.authenticate("google", { scope: ["profile", "email"] })
@@ -120,6 +273,8 @@ router.get(
     });
   }
 );
+
+
 
 
 // =======================
@@ -146,3 +301,4 @@ router.get("/me", (req, res) => {
 
 
 module.exports = router;
+*/

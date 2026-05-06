@@ -1,0 +1,294 @@
+const Property = require("../models/property.model");
+const User = require("../models/user.model");
+const addRent=require("../utils/addRent")
+
+// CREATE PROPERTY
+exports.createProperty = async (req, res) => {
+  console.log("USER:", req.user);
+  console.log("BODY:", req.body);
+  try {
+     if (req.user.role !== "owner") {
+      return res.status(403).json({ message: "Only owners can create property" });
+     } 
+     
+    const {
+      title,
+      address,
+      rentAmount,
+      description
+    } = req.body;
+
+    const property = await Property.create({
+      owner: req.user.userId ,// updated
+      title,
+      address,
+      rentAmount,
+      description
+    });
+
+    res.status(201).json({
+      message: "Property created successfully",
+      property
+    });
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+    console.log(error)
+  }
+};
+
+
+//ADD TENANT 
+
+// Add Tenant to Property
+exports.addTenant = async (req, res) => {
+  try {
+    console.log("USER:", req.user);
+
+    const { id }= req.params; // property ID from URL
+    const { tenantId } = req.body;
+    console.log(id)
+    // 1. Find property
+    const property = await Property.findById(id);
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    // 2. Check ownership
+    if (property.owner.toString() !== req.user.userId) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    // 3. Check tenant exists
+    const tenant = await User.findById(tenantId);
+
+    if (!tenant || tenant.role !== "tenant") {
+      return res.status(400).json({ message: "Invalid tenant" });
+    }
+
+    // 4. Check already occupied
+    if (property.isOccupied) {
+      return res.status(400).json({ message: "Property already occupied" });
+    }
+
+    // 5. Assign tenant
+    property.tenant = tenantId;
+    property.isOccupied = true;
+
+    let result= await property.save();
+
+    
+            const now = new Date();
+    const month = now.getMonth() + 1; // 0-based
+    const year = now.getFullYear();
+
+    const dueDate = new Date(year, month - 1, property.rentDueDay);
+
+     
+    
+    addRent(id,tenantId,req.user.userId,dueDate);
+
+    res.status(200).json({
+      message: "Tenant added successfully & Rent Initialised",
+      result
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*   ON Hold as of now (2/5/26)
+
+// GET OWNER PROPERTIES
+exports.getOwnerProperties = async (req, res) => {
+  try {
+    const properties = await Property.find({
+      owner: req.user._id // ✅ updated
+    });
+
+    res.json(properties);
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+
+// UPDATE PROPERTY
+exports.updateProperty = async (req, res) => {
+  try {
+    const property = await Property.findById(req.params.id);
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    if (property.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const updated = await Property.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+
+    res.json(updated);
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+
+
+// DELETE PROPERTY
+exports.deleteProperty = async (req, res) => {
+  try {
+    const property = await Property.findById(req.params.id);
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    if (property.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    await property.deleteOne();
+
+    res.json({ message: "Property deleted successfully" });
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+// =======================
+// GET PROPERTY BY ID
+// =======================
+exports.getPropertyById = async (req, res) => {
+  try {
+    const property = await Property.findById(req.params.id);
+
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    res.json(property);
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+*/
