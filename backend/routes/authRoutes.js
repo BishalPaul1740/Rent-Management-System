@@ -237,7 +237,6 @@ router.post("/login", (req, res, next) => {
       return res.json({
         message: "Login successful",
         user
-
       });
     });
   })(req, res, next);
