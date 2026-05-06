@@ -14,7 +14,7 @@ router.post(
 
 
 router.post(
-  "/:id/add-tenant",
+  "/:id/add-tenant",// id is the id of property of the owner
   protect,
   authorize("owner"),propertyController.addTenant)
 

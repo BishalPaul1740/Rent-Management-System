@@ -1,6 +1,8 @@
 const Property = require("../models/property.model");
 const User = require("../models/user.model");
-const addRent=require("../utils/addRent")
+const {addRent}=require("../utils/addRent")
+const Rent = require("../models/rent.model");
+
 
 // CREATE PROPERTY
 exports.createProperty = async (req, res) => {
@@ -85,9 +87,26 @@ exports.addTenant = async (req, res) => {
 
     const dueDate = new Date(year, month - 1, property.rentDueDay);
 
-     
+    // Add new Rent 
+        // Prevent duplicate rent
+        const existingRent = await Rent.findOne({
+          property: id,
+          month,
+          year,
+        });
     
-    addRent(id,tenantId,req.user.userId,dueDate);
+        if (!existingRent) {
+          
+          let result = await Rent.create({
+            property: propertyId,
+            tenant: tenantId,
+            owner: ownerId,
+            month,
+            year,
+            amount: property.rentAmount,
+            dueDate,
+          });
+        }
 
     res.status(200).json({
       message: "Tenant added successfully & Rent Initialised",
