@@ -1,6 +1,6 @@
 const Rent = require("../models/rent.model");
 
-exports.addRent=async (propertyId,tenantId,ownerId,dueDate)=>{
+exports.addRent=async (req,res,property,propertyId,tenantId,ownerId,dueDate)=>{
     try{
             const now = new Date();
     const month = now.getMonth() + 1; // 0-based
