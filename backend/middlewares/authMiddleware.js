@@ -1,5 +1,7 @@
 const jwt = require("jsonwebtoken");
 
+// app.use(cors());
+
 exports.protect = (req, res, next) => {
   try {
     let token;

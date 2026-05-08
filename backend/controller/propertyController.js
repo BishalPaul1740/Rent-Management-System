@@ -78,10 +78,10 @@ exports.addTenant = async (req, res) => {
     property.tenant = tenantId;
     property.isOccupied = true;
 
-    let result= await property.save();
+    let savedProperty = await property.save();
 
     
-            const now = new Date();
+    const now = new Date();
     const month = now.getMonth() + 1; // 0-based
     const year = now.getFullYear();
 
@@ -97,10 +97,10 @@ exports.addTenant = async (req, res) => {
     
         if (!existingRent) {
           
-          let result = await Rent.create({
-            property: propertyId,
+          let rentRecord = await Rent.create({
+            property: id,
             tenant: tenantId,
-            owner: ownerId,
+            owner: property.owner,
             month,
             year,
             amount: property.rentAmount,
@@ -110,7 +110,8 @@ exports.addTenant = async (req, res) => {
 
     res.status(200).json({
       message: "Tenant added successfully & Rent Initialised",
-      result
+      property: savedProperty,
+      rent: rentRecord,
     });
 
   } catch (error) {
