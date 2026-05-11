@@ -18,5 +18,19 @@ router.post(
   protect,
   authorize("owner"),propertyController.addTenant)
 
+router.get(
+  "/owner-properties",
+  protect,
+  authorize("owner"),
+  propertyController.getOwnerProperties
+);
+
+router.get(
+  "/:id",
+  protect,
+  authorize("owner"),
+  propertyController.getPropertyById
+);
+
 module.exports = router;
 

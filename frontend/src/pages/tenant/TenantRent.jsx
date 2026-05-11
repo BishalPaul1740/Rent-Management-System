@@ -26,6 +26,7 @@ const TenantRent = () => {
 
       const response = await axios.get(
   `${import.meta.env.VITE_BACKEND_URL}/api/rents`
+  
 );
 
       setRents(response.data.rents);

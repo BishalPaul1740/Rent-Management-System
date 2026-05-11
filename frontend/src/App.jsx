@@ -1,3 +1,69 @@
+import AppRoutes from "./appRoutes/AppRoute";
+
+const App = ()=>{
+  return <AppRoutes />;
+};
+
+export default App;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // import { useState } from 'react'
 // import reactLogo from './assets/react.svg'
 // import viteLogo from './assets/vite.svg'
@@ -122,7 +188,7 @@
 // export default App
 
 
-
+/*
 import TenantRent from "./pages/tenant/TenantRent";
 
 function App() {
@@ -130,3 +196,6 @@ function App() {
 }
 
 export default App;
+
+*/
+

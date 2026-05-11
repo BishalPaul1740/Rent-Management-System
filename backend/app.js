@@ -28,4 +28,10 @@ app.use("/api/payments", paymentRoutes);
 const rentRoutes = require("./routes/rentRoutes");
 app.use("/api/rents", rentRoutes);
 
+const dashboardRoutes = require("./routes/dashboardRoutes");
+app.use("/api/dashboard", dashboardRoutes);
+
+const complaintRoutes = require("./routes/complaintRoutes");
+app.use("/api/complaints", complaintRoutes);
+
 module.exports = app;

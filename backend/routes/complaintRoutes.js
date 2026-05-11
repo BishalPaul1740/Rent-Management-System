@@ -1,14 +1,30 @@
 const express = require("express");
+
 const router = express.Router();
 
-// Create complaint
-router.post("/", (req, res) => {
-  res.json({ message: "Complaint submitted" });
-});
+const {
+  createComplaint,
+  getOwnerComplaints,
+} = require("../controller/complaintController");
 
-// Get complaints
-router.get("/", (req, res) => {
-  res.json({ message: "All complaints" });
-});
+const { protect, authorize } = require("../middlewares/authMiddleware");
+
+
+// TENANT CREATES COMPLAINT
+router.post(
+  "/create",
+  protect,
+  authorize("tenant"),
+  createComplaint
+);
+
+
+// OWNER GETS ALL COMPLAINTS
+router.get(
+  "/owner",
+  protect,
+  authorize("owner"),
+  getOwnerComplaints
+);
 
 module.exports = router;

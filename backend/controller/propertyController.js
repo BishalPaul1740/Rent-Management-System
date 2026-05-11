@@ -120,7 +120,59 @@ exports.addTenant = async (req, res) => {
   }
 };
 
+exports.getOwnerProperties = async (req, res) => {
 
+  try {
+
+    const properties = await Property.find({
+      owner: req.user.userId
+    })
+    .populate("tenant", "name email");
+
+    res.status(200).json({
+      success:true,
+      properties,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
+
+
+exports.getPropertyById = async (req, res) => {
+
+  try {
+
+    const property = await Property.findById(req.params.id)
+      .populate("tenant", "name email phone")
+      .populate("owner", "name email phone");
+
+    if (!property) {
+
+      return res.status(404).json({
+        success:false,
+        message:"Property not found",
+      });
+    }
+
+    res.status(200).json({
+      success:true,
+      property,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
 
 
 
