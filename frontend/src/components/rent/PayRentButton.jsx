@@ -1,26 +1,26 @@
-import usePayment from "../../hooks/usePayment";
+// import usePayment from "../../hooks/usePayment";
 
-const PayRentButton = ({
-  rentId,
-  user,
-  onSuccess,
-}) => {
+// const PayRentButton = ({
+//   rentId,
+//   user,
+//   onSuccess,
+// }) => {
 
-  const { handlePayment } = usePayment();
+//   const { handlePayment } = usePayment();
 
-  return (
-    <button
-      onClick={() =>
-        handlePayment({
-          rentId,
-          user,
-          onSuccess,
-        })
-      }
-    >
-      Pay Rent
-    </button>
-  );
-};
+//   return (
+//     <button
+//       onClick={() =>
+//         handlePayment({
+//           rentId,
+//           user,
+//           onSuccess,
+//         })
+//       }
+//     >
+//       Pay Rent
+//     </button>
+//   );
+// };
 
-export default PayRentButton;
+// export default PayRentButton;

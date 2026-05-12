@@ -52,3 +52,58 @@ exports.createRent = async (req, res) => {
     });
   }
 };
+
+// get Tenant Rents
+
+
+// exports.getTenantRents = async (req, res) => {
+
+//   try {
+
+//     const rents = await Rent.find({
+//       tenant: req.user.userId
+//     })
+//     .populate("property", "title");
+
+//     res.status(200).json({
+//       success:true,
+//       rents,
+//     });
+
+//   } catch (error) {
+
+//     res.status(500).json({
+//       success:false,
+//       message:error.message,
+//     });
+//   }
+// };
+
+
+exports.getTenantRents = async (req, res) => {
+
+  try {
+
+    console.log("TENANT USER:", req.user);
+
+    const rents = await Rent.find({
+      tenant: req.user.userId
+    });
+
+    console.log("RENTS FOUND:", rents);
+
+    res.status(200).json({
+      success:true,
+      rents,
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};

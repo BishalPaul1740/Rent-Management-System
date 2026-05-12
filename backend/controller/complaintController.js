@@ -9,9 +9,7 @@ exports.createComplaint = async (req, res) => {
     console.log(tenantId)
     const {
       propertyId,
-      title,
       description,
-      priority,
     } = req.body;
 
     // 1. Check property exists
@@ -40,9 +38,8 @@ exports.createComplaint = async (req, res) => {
       property: propertyId,
       tenant: tenantId,
       owner: property.owner,
-      title,
+      
       description,
-      priority,
     });
 
     res.status(201).json({
@@ -84,6 +81,75 @@ exports.getOwnerComplaints = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Server Error",
+    });
+  }
+};
+
+
+exports.updateComplaintStatus =
+async (req, res) => {
+
+  try {
+
+    const complaint =
+      await Complaint.findByIdAndUpdate(
+
+        req.params.id,
+
+        {
+          status:req.body.status,
+        },
+
+        { new:true }
+      );
+
+    res.status(200).json({
+
+      success:true,
+
+      complaint,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+
+      success:false,
+
+      message:error.message,
+    });
+  }
+};
+
+exports.getTenantComplaints =
+async (req, res) => {
+
+  try {
+
+    const complaints =
+      await Complaint.find({
+
+        tenant:req.user.userId
+      })
+
+      .populate(
+        "property"
+      );
+
+    res.status(200).json({
+
+      success:true,
+
+      complaints,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+
+      success:false,
+
+      message:error.message,
     });
   }
 };

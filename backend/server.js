@@ -1,5 +1,6 @@
 require('dotenv').config();
 const app = require("./app");
+require("./cron/rentCron");
 
 const PORT = process.env.PORT || 3000;
 

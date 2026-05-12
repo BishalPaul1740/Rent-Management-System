@@ -26,11 +26,20 @@ router.get(
 );
 
 router.get(
+  "/tenant-property",
+  protect,
+  authorize("tenant"),
+  propertyController.getTenantProperty
+);
+
+router.get(
   "/:id",
   protect,
   authorize("owner"),
   propertyController.getPropertyById
 );
+
+
 
 module.exports = router;
 

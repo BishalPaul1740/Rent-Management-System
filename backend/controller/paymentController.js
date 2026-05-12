@@ -12,7 +12,7 @@ const Rent = require("../models/rent.model");
 
 exports.createOrder = async (req, res) => {
   try {
-    const { rentId } = req.params;
+    const { rentId } = req.body;
 
     const rent = await Rent.findById(rentId);
 
@@ -53,6 +53,7 @@ exports.createOrder = async (req, res) => {
       message: "Order created successfully",
       order,
       payment,
+      key: process.env.RAZORPAY_KEY_ID,
     });
   } catch (error) {
     return res.status(500).json({
@@ -129,23 +130,64 @@ exports.verifyPayment = async (req, res) => {
 // GET PAYMENT HISTORY
 // ==========================
 
+// exports.getPaymentHistory = async (req, res) => {
+//   try {
+//     const payments = await Payment.find({tenant: req.user.userId})
+//       .populate("tenant", "name email")
+//       .populate("owner", "name email")
+//       .populate("property", "title address")
+//       .populate("rent");
+
+//     return res.status(200).json({
+//       success: true,
+//       count: payments.length,
+//       payments,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
 exports.getPaymentHistory = async (req, res) => {
+
   try {
-    const payments = await Payment.find()
-      .populate("tenant", "name email")
-      .populate("owner", "name email")
-      .populate("property", "title address")
-      .populate("rent");
+
+    const payments =
+      await Payment.find({
+
+        tenant:req.user.userId,
+      })
+
+      .populate(
+        "property",
+        "title address"
+      )
+
+      .populate("rent")
+
+      .sort({
+        createdAt:-1
+      });
 
     return res.status(200).json({
-      success: true,
-      count: payments.length,
+
+      success:true,
+
+      count:payments.length,
+
       payments,
     });
+
   } catch (error) {
+
     return res.status(500).json({
-      success: false,
-      message: error.message,
+
+      success:false,
+
+      message:error.message,
     });
   }
 };

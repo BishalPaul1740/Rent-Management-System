@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const rentController = require("../controller/rentController");
+const { protect, authorize }
+= require("../middlewares/authMiddleware");
 
 // Add rent record
 router.post(
@@ -15,6 +17,13 @@ router.post(
 router.get(
   "/",
   rentController.getAllRents
+);
+
+router.get(
+  "/tenant",
+  protect,
+  authorize("tenant"),
+  rentController.getTenantRents
 );
 
 module.exports = router;

@@ -20,11 +20,11 @@ const complaintSchema = new mongoose.Schema(
       required: true,
     },
 
-    title: {
-      type: String,
-      required: [true, "Complaint title is required"],
-      trim: true,
-    },
+    // title: {
+    //   type: String,
+    //   required: [true, "Complaint title is required"],
+    //   trim: true,
+    // },
 
     description: {
       type: String,
@@ -37,11 +37,11 @@ const complaintSchema = new mongoose.Schema(
       default: "open",
     },
 
-    priority: {
-      type: String,
-      enum: ["low", "medium", "high"],
-      default: "medium",
-    },
+    // priority: {
+    //   type: String,
+    //   enum: ["low", "medium", "high"],
+    //   default: "medium",
+    // },
 
     resolvedAt: {
       type: Date,

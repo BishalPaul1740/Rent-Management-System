@@ -16,6 +16,8 @@ exports.createProperty = async (req, res) => {
     const {
       title,
       address,
+      city, 
+      state,
       rentAmount,
       description
     } = req.body;
@@ -94,6 +96,8 @@ exports.addTenant = async (req, res) => {
           month,
           year,
         });
+
+        let rentRecord = existingRent;
     
         if (!existingRent) {
           
@@ -105,6 +109,7 @@ exports.addTenant = async (req, res) => {
             year,
             amount: property.rentAmount,
             dueDate,
+            status: "pending",
           });
         }
 
@@ -157,6 +162,40 @@ exports.getPropertyById = async (req, res) => {
       return res.status(404).json({
         success:false,
         message:"Property not found",
+      });
+    }
+
+    res.status(200).json({
+      success:true,
+      property,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
+
+
+// get the tenant property
+
+exports.getTenantProperty = async (req, res) => {
+
+  try {
+       console.log("TENANT USER:", req.user);
+    const property = await Property.findOne({
+      tenant: req.user.userId
+    })
+    .populate("owner", "name email phone");
+
+    if (!property) {
+
+      return res.status(404).json({
+        success:false,
+        message:"No property assigned",
       });
     }
 

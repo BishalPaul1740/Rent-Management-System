@@ -23,15 +23,18 @@ const propertyRoutes = require("./routes/propertyRoutes");
 app.use('/api/property', propertyRoutes);
 
 const paymentRoutes = require("./routes/paymentRoutes");
-app.use("/api/payments", paymentRoutes);
+app.use("/api/payment", paymentRoutes);
 
 const rentRoutes = require("./routes/rentRoutes");
-app.use("/api/rents", rentRoutes);
+app.use("/api/rent", rentRoutes);
 
 const dashboardRoutes = require("./routes/dashboardRoutes");
 app.use("/api/dashboard", dashboardRoutes);
 
 const complaintRoutes = require("./routes/complaintRoutes");
 app.use("/api/complaints", complaintRoutes);
+
+// const rentRoutes = require("./routes/rentRoutes");
+// app.use("/api/rent", rentRoutes);
 
 module.exports = app;
