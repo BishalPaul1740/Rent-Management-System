@@ -16,6 +16,8 @@ exports.createProperty = async (req, res) => {
     const {
       title,
       address,
+      city, 
+      state,
       rentAmount,
       description
     } = req.body;
@@ -78,10 +80,10 @@ exports.addTenant = async (req, res) => {
     property.tenant = tenantId;
     property.isOccupied = true;
 
-    let result= await property.save();
+    let savedProperty = await property.save();
 
     
-            const now = new Date();
+    const now = new Date();
     const month = now.getMonth() + 1; // 0-based
     const year = now.getFullYear();
 
@@ -94,23 +96,27 @@ exports.addTenant = async (req, res) => {
           month,
           year,
         });
+
+        let rentRecord = existingRent;
     
         if (!existingRent) {
           
-          let result = await Rent.create({
-            property: propertyId,
+          let rentRecord = await Rent.create({
+            property: id,
             tenant: tenantId,
-            owner: ownerId,
+            owner: property.owner,
             month,
             year,
             amount: property.rentAmount,
             dueDate,
+            status: "pending",
           });
         }
 
     res.status(200).json({
       message: "Tenant added successfully & Rent Initialised",
-      result
+      property: savedProperty,
+      rent: rentRecord,
     });
 
   } catch (error) {
@@ -119,7 +125,93 @@ exports.addTenant = async (req, res) => {
   }
 };
 
+exports.getOwnerProperties = async (req, res) => {
 
+  try {
+
+    const properties = await Property.find({
+      owner: req.user.userId
+    })
+    .populate("tenant", "name email");
+
+    res.status(200).json({
+      success:true,
+      properties,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
+
+
+exports.getPropertyById = async (req, res) => {
+
+  try {
+
+    const property = await Property.findById(req.params.id)
+      .populate("tenant", "name email phone")
+      .populate("owner", "name email phone");
+
+    if (!property) {
+
+      return res.status(404).json({
+        success:false,
+        message:"Property not found",
+      });
+    }
+
+    res.status(200).json({
+      success:true,
+      property,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
+
+
+// get the tenant property
+
+exports.getTenantProperty = async (req, res) => {
+
+  try {
+       console.log("TENANT USER:", req.user);
+    const property = await Property.findOne({
+      tenant: req.user.userId
+    })
+    .populate("owner", "name email phone");
+
+    if (!property) {
+
+      return res.status(404).json({
+        success:false,
+        message:"No property assigned",
+      });
+    }
+
+    res.status(200).json({
+      success:true,
+      property,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success:false,
+      message:error.message,
+    });
+  }
+};
 
 
 

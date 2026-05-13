@@ -1,5 +1,7 @@
 const jwt = require("jsonwebtoken");
 
+// app.use(cors());
+
 exports.protect = (req, res, next) => {
   try {
     let token;
@@ -33,17 +35,37 @@ exports.protect = (req, res, next) => {
   }
 };
 
-exports.authorize = (...roles) => {
-  return (req, res, next) => {
-    // roles = ["owner"] or ["customer"] or ["owner", "customer"]
+// exports.authorize = (...roles) => {
+//   return (req, res, next) => {
+//     // roles = ["owner"] or ["customer"] or ["owner", "customer"]
 
-    if (!req.user || !roles.includes(req.user.role)) {
+//     if (!req.user || !roles.includes(req.user.role)) {
+//       return res.status(403).json({
+//         message: "Access denied: insufficient permissions"
+//       });
+//     }
+//     //console.log(req.user)
+//     console.log("Authorized as ",req.user.role)
+//     next();
+//   };
+// };
+
+exports.authorize = (...roles) => {
+
+  return (req, res, next) => {
+
+    console.log("REQ USER:", req.user);
+
+    console.log("ALLOWED ROLES:", roles);
+
+    if (!roles.includes(req.user.role)) {
+
       return res.status(403).json({
-        message: "Access denied: insufficient permissions"
+        success:false,
+        message:"Forbidden Access",
       });
     }
-    //console.log(req.user)
-    console.log("Authorized as ",req.user.role)
+
     next();
   };
 };

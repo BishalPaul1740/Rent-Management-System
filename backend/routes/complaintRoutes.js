@@ -1,14 +1,77 @@
 const express = require("express");
+
 const router = express.Router();
 
-// Create complaint
-router.post("/", (req, res) => {
-  res.json({ message: "Complaint submitted" });
-});
+const complaintController =
+require("../controller/complaintController");
 
-// Get complaints
-router.get("/", (req, res) => {
-  res.json({ message: "All complaints" });
-});
+const {
+  protect,
+  authorize,
+} = require("../middlewares/authMiddleware");
+
+
+// ==========================
+// CREATE COMPLAINT
+// ==========================
+
+router.post(
+
+  "/create",
+
+  protect,
+
+  authorize("tenant"),
+
+  complaintController.createComplaint
+);
+
+
+// ==========================
+// OWNER COMPLAINTS
+// ==========================
+
+router.get(
+
+  "/owner",
+
+  protect,
+
+  authorize("owner"),
+
+  complaintController.getOwnerComplaints
+);
+
+
+// ==========================
+// TENANT COMPLAINTS
+// ==========================
+
+router.get(
+
+  "/tenant",
+
+  protect,
+
+  authorize("tenant"),
+
+  complaintController.getTenantComplaints
+);
+
+
+// ==========================
+// UPDATE STATUS
+// ==========================
+
+router.patch(
+
+  "/:id",
+
+  protect,
+
+  authorize("owner"),
+
+  complaintController.updateComplaintStatus
+);
 
 module.exports = router;
