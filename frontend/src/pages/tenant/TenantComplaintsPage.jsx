@@ -14,6 +14,7 @@ from "../../components/tenant/TenantComplaintList";
 
 import {
   getTenantComplaints,
+  updateComplaintStatus,
 } from "../../api/complaint/complaintApi";
 
 import {
@@ -72,6 +73,16 @@ const TenantComplaintsPage = () => {
         setLoading(false);
       }
     };
+
+  const handleStatusChange = async (complaintId, nextStatus) => {
+    try {
+      await updateComplaintStatus(complaintId, nextStatus);
+      await fetchData();
+    } catch (error) {
+      console.log(error);
+      alert(error?.response?.data?.message || "Failed to update complaint status");
+    }
+  };
 
 
   useEffect(() => {
@@ -167,6 +178,7 @@ const TenantComplaintsPage = () => {
 
         <TenantComplaintList
           complaints={complaints}
+          onStatusChange={handleStatusChange}
         />
 
 

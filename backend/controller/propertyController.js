@@ -49,9 +49,10 @@ exports.addTenant = async (req, res) => {
   try {
     console.log("USER:", req.user);
 
-    const { id }= req.params; // property ID from URL
-    const { tenantId } = req.body;
-    console.log(id)
+    const { id } = req.params; // property ID from URL
+    const { username } = req.body;
+    console.log(id);
+
     // 1. Find property
     const property = await Property.findById(id);
 
@@ -64,11 +65,17 @@ exports.addTenant = async (req, res) => {
       return res.status(403).json({ message: "Not authorized" });
     }
 
-    // 3. Check tenant exists
-    const tenant = await User.findById(tenantId);
+    if (!username || !username.trim()) {
+      return res.status(400).json({ message: "Username is required" });
+    }
 
-    if (!tenant || tenant.role !== "tenant") {
-      return res.status(400).json({ message: "Invalid tenant" });
+    // 3. Check tenant exists by username
+    const resolvedTenant = await User.findOne({ username: username.trim() });
+
+    if (!resolvedTenant || resolvedTenant.role !== "tenant") {
+      return res.status(400).json({
+        message: "Tenant with the provided username does not exist.",
+      });
     }
 
     // 4. Check already occupied
@@ -77,48 +84,45 @@ exports.addTenant = async (req, res) => {
     }
 
     // 5. Assign tenant
-    property.tenant = tenantId;
+    property.tenant = resolvedTenant._id;
     property.isOccupied = true;
 
-    let savedProperty = await property.save();
+    const savedProperty = await property.save();
 
-    
     const now = new Date();
     const month = now.getMonth() + 1; // 0-based
     const year = now.getFullYear();
 
     const dueDate = new Date(year, month - 1, property.rentDueDay);
 
-    // Add new Rent 
-        // Prevent duplicate rent
-        const existingRent = await Rent.findOne({
-          property: id,
-          month,
-          year,
-        });
+    // Add new Rent
+    // Prevent duplicate rent
+    const existingRent = await Rent.findOne({
+      property: id,
+      month,
+      year,
+    });
 
-        let rentRecord = existingRent;
-    
-        if (!existingRent) {
-          
-          let rentRecord = await Rent.create({
-            property: id,
-            tenant: tenantId,
-            owner: property.owner,
-            month,
-            year,
-            amount: property.rentAmount,
-            dueDate,
-            status: "pending",
-          });
-        }
+    let rentRecord = existingRent;
+
+    if (!existingRent) {
+      rentRecord = await Rent.create({
+        property: id,
+        tenant: resolvedTenant._id,
+        owner: property.owner,
+        month,
+        year,
+        amount: property.rentAmount,
+        dueDate,
+        status: "pending",
+      });
+    }
 
     res.status(200).json({
       message: "Tenant added successfully & Rent Initialised",
       property: savedProperty,
       rent: rentRecord,
     });
-
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: error.message });

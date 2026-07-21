@@ -8,25 +8,31 @@ const AddTenantModal = ({
   refresh,
 }) => {
 
-  const [tenantId, setTenantId] = useState("");
+  const [username, setUsername] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = async(e)=>{
-
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const trimmedUsername = username.trim();
+
+    if (!trimmedUsername) {
+      setError("Username is required");
+      return;
+    }
+
     try {
+      setError("");
 
       await addTenant(property._id, {
-        tenantId,
+        username: trimmedUsername,
       });
 
       refresh();
-
       onClose();
-
     } catch (error) {
-
       console.log(error);
+      setError(error?.response?.data?.message || "Failed to assign tenant");
     }
   };
 
@@ -56,10 +62,16 @@ const AddTenantModal = ({
 
         <input
           type="text"
-          placeholder="Enter Tenant ID"
-          className="w-full border p-3 rounded mb-5"
-          onChange={(e)=>setTenantId(e.target.value)}
+          placeholder="Enter tenant username"
+          className="w-full border p-3 rounded mb-3"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
         />
+
+        {error && (
+          <p className="text-sm text-red-600 mb-4">{error}</p>
+        )}
 
         <button
           className="w-full bg-black text-white p-3 rounded-lg"

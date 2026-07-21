@@ -3,6 +3,7 @@ from "./TenantComplaintCard";
 
 const TenantComplaintList = ({
   complaints,
+  onStatusChange,
 }) => {
 
   if (!complaints?.length) {
@@ -42,6 +43,7 @@ const TenantComplaintList = ({
           <TenantComplaintCard
             key={complaint._id}
             complaint={complaint}
+            onStatusChange={onStatusChange}
           />
 
         ))

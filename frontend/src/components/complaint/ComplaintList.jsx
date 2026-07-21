@@ -3,7 +3,7 @@ import ComplaintCard from "./ComplaintCard";
 import EmptyComplaintState
 from "./EmptyComplaintState";
 
-const ComplaintList = ({ complaints }) => {
+const ComplaintList = ({ complaints, onStatusChange }) => {
 
   if (!complaints.length) {
 
@@ -20,6 +20,7 @@ const ComplaintList = ({ complaints }) => {
           <ComplaintCard
             key={complaint._id}
             complaint={complaint}
+            onStatusChange={onStatusChange}
           />
 
         ))

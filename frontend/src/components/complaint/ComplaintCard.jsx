@@ -1,4 +1,17 @@
-const ComplaintCard = ({ complaint }) => {
+const ComplaintCard = ({ complaint, onStatusChange }) => {
+  const getStatusLabel = (status) => {
+    if (status === "in-progress") return "In Progress";
+    if (status === "resolved") return "Completed";
+    if (status === "closed") return "Closed";
+    return "Open";
+  };
+
+  const getStatusClasses = (status) => {
+    if (status === "open") return "bg-red-100 text-red-600";
+    if (status === "in-progress") return "bg-yellow-100 text-yellow-700";
+    if (status === "resolved" || status === "closed") return "bg-green-100 text-green-700";
+    return "bg-yellow-100 text-yellow-700";
+  };
 
   return (
 
@@ -25,21 +38,9 @@ const ComplaintCard = ({ complaint }) => {
         </div>
 
         <div
-          className={`
-            px-4 py-2 rounded-full text-sm font-semibold capitalize
-
-            ${
-              complaint.status === "open"
-                ? "bg-red-100 text-red-600"
-                : complaint.status === "resolved"
-                ? "bg-green-100 text-green-600"
-                : "bg-yellow-100 text-yellow-600"
-            }
-          `}
+          className={`px-4 py-2 rounded-full text-sm font-semibold capitalize ${getStatusClasses(complaint.status)}`}
         >
-
-          {complaint.status}
-
+          {getStatusLabel(complaint.status)}
         </div>
 
       </div>
@@ -96,29 +97,17 @@ const ComplaintCard = ({ complaint }) => {
 
       </div>
 
-      {/* PRIORITY */}
-
-      <div className="mt-5">
-
-        <span
-          className={`
-            inline-block px-4 py-2 rounded-full text-sm font-semibold capitalize
-
-            ${
-              complaint.priority === "high"
-                ? "bg-red-500 text-white"
-                : complaint.priority === "medium"
-                ? "bg-yellow-400 text-black"
-                : "bg-green-500 text-white"
-            }
-          `}
-        >
-
-          {complaint.priority} Priority
-
-        </span>
-
-      </div>
+      {complaint.status === "open" && (
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => onStatusChange?.(complaint._id, "in-progress")}
+            className="bg-black text-white px-4 py-2 rounded-xl font-semibold"
+          >
+            Mark as In Progress
+          </button>
+        </div>
+      )}
 
     </div>
   );

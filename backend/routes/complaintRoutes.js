@@ -69,8 +69,6 @@ router.patch(
 
   protect,
 
-  authorize("owner"),
-
   complaintController.updateComplaintStatus
 );
 

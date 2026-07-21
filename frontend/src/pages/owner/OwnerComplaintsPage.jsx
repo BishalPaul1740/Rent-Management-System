@@ -5,7 +5,7 @@ import OwnerLayout from "../../layouts/OwnerLayout";
 import ComplaintList
 from "../../components/complaint/ComplaintList";
 
-import { getOwnerComplaints }
+import { getOwnerComplaints, updateComplaintStatus }
 from "../../api/complaint/complaintApi";
 
 const OwnerComplaintsPage = ()=>{
@@ -29,6 +29,16 @@ const OwnerComplaintsPage = ()=>{
     } finally {
 
       setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (complaintId, nextStatus) => {
+    try {
+      await updateComplaintStatus(complaintId, nextStatus);
+      await fetchComplaints();
+    } catch (error) {
+      console.log(error);
+      alert(error?.response?.data?.message || "Failed to update complaint status");
     }
   };
 
@@ -82,6 +92,7 @@ const OwnerComplaintsPage = ()=>{
 
         <ComplaintList
           complaints={complaints}
+          onStatusChange={handleStatusChange}
         />
 
       </div>

@@ -86,37 +86,126 @@ exports.getOwnerComplaints = async (req, res) => {
 };
 
 
-exports.updateComplaintStatus =
-async (req, res) => {
-
+exports.updateComplaintStatus = async (req, res) => {
   try {
+    const complaintId = req.params.id;
+    const requestedStatus = req.body.status;
+    const currentUserId = req.user?.userId;
+    const currentUserRole = req.user?.role;
 
-    const complaint =
-      await Complaint.findByIdAndUpdate(
+    if (!currentUserId) {
+      return res.status(401).json({
+        success: false,
+        message: "User not authenticated",
+      });
+    }
 
-        req.params.id,
+    if (!requestedStatus) {
+      return res.status(400).json({
+        success: false,
+        message: "Status is required",
+      });
+    }
 
-        {
-          status:req.body.status,
-        },
+    const normalizedStatus = requestedStatus === "completed" ? "resolved" : requestedStatus;
 
-        { new:true }
-      );
+    const complaint = await Complaint.findById(complaintId);
 
-    res.status(200).json({
+    if (!complaint) {
+      return res.status(404).json({
+        success: false,
+        message: "Complaint not found",
+      });
+    }
 
-      success:true,
+    const property = await Property.findById(complaint.property);
 
-      complaint,
+    if (!property) {
+      return res.status(404).json({
+        success: false,
+        message: "Property not found",
+      });
+    }
+
+    if (complaint.status === "resolved" || complaint.status === "closed") {
+      return res.status(400).json({
+        success: false,
+        message: "Complaint is already completed",
+      });
+    }
+
+    if (currentUserRole === "owner") {
+      if (property.owner.toString() !== currentUserId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not authorized to update this complaint",
+        });
+      }
+
+      if (normalizedStatus !== "in-progress") {
+        return res.status(400).json({
+          success: false,
+          message: "Owners can only move complaints to In Progress",
+        });
+      }
+
+      if (complaint.status !== "open") {
+        return res.status(400).json({
+          success: false,
+          message: "Only open complaints can be marked as in progress",
+        });
+      }
+
+      complaint.status = "in-progress";
+      await complaint.save();
+
+      return res.status(200).json({
+        success: true,
+        complaint,
+      });
+    }
+
+    if (currentUserRole === "tenant") {
+      if (complaint.tenant.toString() !== currentUserId.toString()) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not authorized to update this complaint",
+        });
+      }
+
+      if (normalizedStatus !== "resolved") {
+        return res.status(400).json({
+          success: false,
+          message: "Tenants can only mark complaints as completed",
+        });
+      }
+
+      if (complaint.status !== "in-progress") {
+        return res.status(400).json({
+          success: false,
+          message: "Only in progress complaints can be marked as completed",
+        });
+      }
+
+      complaint.status = "resolved";
+      await complaint.save();
+
+      return res.status(200).json({
+        success: true,
+        complaint,
+      });
+    }
+
+    return res.status(403).json({
+      success: false,
+      message: "Forbidden Access",
     });
-
   } catch (error) {
+    console.log(error);
 
     res.status(500).json({
-
-      success:false,
-
-      message:error.message,
+      success: false,
+      message: error.message,
     });
   }
 };
