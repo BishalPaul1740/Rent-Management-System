@@ -41,12 +41,6 @@ const ProfileModal = ({ onClose }) => {
             </h3>
           </div>
 
-          <div>
-            <p className="text-gray-500">Phone</p>
-            <h3 className="font-semibold">
-              {user?.phone || "Not Added"}
-            </h3>
-          </div>
 
           <div>
             <p className="text-gray-500">Role</p>
