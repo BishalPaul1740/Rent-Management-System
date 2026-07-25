@@ -10,7 +10,7 @@ async () => {
   try {
 
     console.log(
-      "Generating Monthly Rents..."
+      "[RENT] Entry into generateMonthlyRent()"
     );
 
     const now = new Date();
@@ -20,6 +20,8 @@ async () => {
 
     const year =
       now.getFullYear();
+
+    console.log(`[RENT] Current month/year: ${month}/${year}`);
 
     // =========================
     // FIND OCCUPIED PROPERTIES
@@ -35,11 +37,18 @@ async () => {
         },
       });
 
+    console.log(`[RENT] Properties fetched: ${properties.length}`);
+
+    if (properties.length === 0) {
+      console.log("[RENT] No properties matched the occupancy/tenant query");
+    }
+
     // =========================
     // LOOP THROUGH PROPERTIES
     // =========================
 
     for (const property of properties) {
+      console.log(`[RENT] Processing property: ${property.title || property._id} | tenant=${property.tenant} | owner=${property.owner}`);
 
       // CHECK EXISTING RENT
 
@@ -53,10 +62,12 @@ async () => {
           year,
         });
 
+      console.log(`[RENT] Existing rent check for property ${property.title || property._id}:`, existingRent ? "FOUND" : "NOT FOUND");
+
       // SKIP IF EXISTS
 
       if (existingRent) {
-
+        console.log(`[RENT] Skipping property ${property.title || property._id} because rent already exists for ${month}/${year}`);
         continue;
       }
 
@@ -74,7 +85,7 @@ async () => {
 
       // CREATE RENT
 
-      await Rent.create({
+      const createdRent = await Rent.create({
 
         property:property._id,
 
@@ -95,17 +106,17 @@ async () => {
 
       console.log(
 
-        `Rent generated for property ${property.title}`
+        `[RENT] Rent created successfully for property ${property.title || property._id}:`, createdRent._id
       );
     }
 
     console.log(
-      "Monthly Rent Generation Complete"
+      "[RENT] Monthly Rent Generation Complete"
     );
 
   } catch (error) {
 
-    console.log(error);
+    console.error("[RENT] Error generating monthly rents:", error);
   }
 };
 

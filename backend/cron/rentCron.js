@@ -3,23 +3,30 @@ const cron = require("node-cron");
 const generateMonthlyRents =
 require("../utils/generateMonthlyRent");
 
+console.log("[CRON] Registering monthly rent cron...");
 
 // ===================================
 // RUN ON 1ST DAY OF EVERY MONTH
 // ===================================
 
-cron.schedule(
+const cronTask = cron.schedule(
 
-  "0 0 1 * *",
+  "* * * * *",
 
   async () => {
 
     console.log(
-      "Running Monthly Rent Cron..."
+      "[CRON] Monthly rent cron trigger fired"
     );
 
-    await generateMonthlyRents();
+    try {
+      await generateMonthlyRents();
+    } catch (error) {
+      console.error("[CRON] Error running monthly rent cron:", error);
+    }
   }
 );
+
+console.log("[CRON] Monthly rent cron registered successfully", cronTask ? "task-created" : "task-missing");
 
 module.exports = cron;
